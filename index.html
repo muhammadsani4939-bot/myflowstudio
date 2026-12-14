@@ -5,81 +5,207 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Flow Studio</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background: #09090b;
-      color: #f4f4f5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 20px;
+      background: #0b0b0c;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
     }
     .card {
       width: 100%;
-      max-width: 560px;
-      background: #18181b;
+      max-width: 480px;
+      background: #161618;
       border: 1px solid #27272a;
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px;
     }
-    h1 { margin: 0 0 8px; font-size: 1.5rem; }
-    p { margin: 0 0 16px; color: #a1a1aa; line-height: 1.5; }
-    textarea {
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+    .sub {
+      margin: 0 0 18px;
+      color: #a1a1aa;
+      font-size: 13px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d4d4d8;
+      margin: 12px 0 6px;
+    }
+    textarea, select {
       width: 100%;
-      min-height: 96px;
-      border-radius: 10px;
+      background: #0b0b0c;
+      color: #f4f4f5;
       border: 1px solid #3f3f46;
-      background: #09090b;
-      color: #ffffff;
+      border-radius: 10px;
       padding: 12px;
-      font-size: 0.95rem;
-      resize: vertical;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
     }
     button {
-      margin-top: 12px;
-      width: 100%;
-      padding: 12px 16px;
-      border: 0;
+      flex: 1;
+      padding: 12px;
+      border: none;
       border-radius: 10px;
-      background: #10b981;
-      color: #09090b;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 14px;
       cursor: pointer;
     }
+    .btn-save {
+      background: #27272a;
+      color: #f4f4f5;
+    }
+    .btn-gen {
+      background: #10b981;
+      color: #052e16;
+    }
+    .btn-gen:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #a1a1aa;
+      min-height: 18px;
+    }
     .preview {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 10px;
-      background: #09090b;
+      margin-top: 16px;
       border: 1px dashed #3f3f46;
-      color: #d4d4d8;
-      white-space: pre-wrap;
-      font-size: 0.9rem;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #0b0b0c;
+    }
+    .preview img {
+      max-width: 100%;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .download-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #10b981;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>My Flow Studio</h1>
-    <p>Starter build live. Draft your First Frame and Video Motion prompts below.</p>
-    <textarea id="promptInput" placeholder="Describe your opening scene, lighting, and camera movement..."></textarea>
-    <button type="button" onclick="savePrompt()">Save Scene Prompt</button>
-    <div id="output" class="preview">No prompt saved yet.</div>
+    <p class="sub">Draft your scene prompts and generate photorealistic frames.</p>
+
+    <label for="firstFrame">First Frame Prompt</label>
+    <textarea id="firstFrame" placeholder="Describe the opening frame, lighting, clothing, and setting..."></textarea>
+
+    <label for="lastFrame">Last Frame Prompt (optional)</label>
+    <textarea id="lastFrame" placeholder="Describe the ending frame for video transitions..."></textarea>
+
+    <label for="motion">Video Motion &amp; Dialogue (optional)</label>
+    <textarea id="motion" placeholder="Describe camera movement, action, and Hausa dialogue..."></textarea>
+
+    <label for="aspectRatio">Aspect Ratio</label>
+    <select id="aspectRatio">
+      <option value="9:16" selected>9:16 Vertical (Reels / TikTok / Shorts)</option>
+      <option value="16:9">16:9 Landscape (YouTube)</option>
+      <option value="1:1">1:1 Square</option>
+    </select>
+
+    <div class="row">
+      <button class="btn-save" id="saveBtn">Save Prompts</button>
+      <button class="btn-gen" id="genBtn">Generate Image</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="preview" id="preview" style="display: none;">
+      <img id="resultImg" alt="Generated AI frame" />
+      <a id="downloadLink" class="download-link" download="my-flow-frame.jpg">Download Image</a>
+    </div>
   </div>
 
   <script>
-    const saved = localStorage.getItem("flow_scene_prompt");
-    if (saved) document.getElementById("output").textContent = saved;
+    const firstFrameEl = document.getElementById("firstFrame");
+    const lastFrameEl = document.getElementById("lastFrame");
+    const motionEl = document.getElementById("motion");
+    const aspectEl = document.getElementById("aspectRatio");
+    const statusEl = document.getElementById("status");
+    const genBtn = document.getElementById("genBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const previewEl = document.getElementById("preview");
+    const resultImg = document.getElementById("resultImg");
+    const downloadLink = document.getElementById("downloadLink");
 
-    function savePrompt() {
-      const val = document.getElementById("promptInput").value.trim();
-      if (!val) return;
-      localStorage.setItem("flow_scene_prompt", val);
-      document.getElementById("output").textContent = val;
-    }
+    // Load saved prompts
+    const saved = JSON.parse(localStorage.getItem("myFlowPrompts") || "{}");
+    if (saved.firstFrame) firstFrameEl.value = saved.firstFrame;
+    if (saved.lastFrame) lastFrameEl.value = saved.lastFrame;
+    if (saved.motion) motionEl.value = saved.motion;
+    if (saved.aspectRatio) aspectEl.value = saved.aspectRatio;
+
+    saveBtn.addEventListener("click", () => {
+      localStorage.setItem("myFlowPrompts", JSON.stringify({
+        firstFrame: firstFrameEl.value,
+        lastFrame: lastFrameEl.value,
+        motion: motionEl.value,
+        aspectRatio: aspectEl.value
+      }));
+      statusEl.textContent = "Prompts saved in your browser.";
+    });
+
+    genBtn.addEventListener("click", async () => {
+      const prompt = firstFrameEl.value.trim();
+      if (!prompt) {
+        statusEl.textContent = "Please type a First Frame Prompt first.";
+        return;
+      }
+
+      genBtn.disabled = true;
+      genBtn.textContent = "Generating...";
+      statusEl.textContent = "Calling AI model (this can take 10–25 seconds)...";
+
+      try {
+        const res = await fetch("/api/generate-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            aspectRatio: aspectEl.value
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.details || data.error || "Failed to generate image");
+        }
+
+        resultImg.src = data.image;
+        downloadLink.href = data.image;
+        previewEl.style.display = "block";
+        statusEl.textContent = "Image generated successfully!";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = "Generate Image";
+      }
+    });
   </script>
 </body>
 </html>
