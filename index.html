@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Flow Studio</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #09090b;
+      color: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    p { margin: 0 0 16px; color: #a1a1aa; line-height: 1.5; }
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #09090b;
+      color: #ffffff;
+      padding: 12px;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #10b981;
+      color: #09090b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .preview {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #09090b;
+      border: 1px dashed #3f3f46;
+      color: #d4d4d8;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>My Flow Studio</h1>
+    <p>Starter build live. Draft your First Frame and Video Motion prompts below.</p>
+    <textarea id="promptInput" placeholder="Describe your opening scene, lighting, and camera movement..."></textarea>
+    <button type="button" onclick="savePrompt()">Save Scene Prompt</button>
+    <div id="output" class="preview">No prompt saved yet.</div>
+  </div>
+
+  <script>
+    const saved = localStorage.getItem("flow_scene_prompt");
+    if (saved) document.getElementById("output").textContent = saved;
+
+    function savePrompt() {
+      const val = document.getElementById("promptInput").value.trim();
+      if (!val) return;
+      localStorage.setItem("flow_scene_prompt", val);
+      document.getElementById("output").textContent = val;
+    }
+  </script>
+</body>
+</html>
